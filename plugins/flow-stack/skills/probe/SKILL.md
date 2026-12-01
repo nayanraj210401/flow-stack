@@ -43,3 +43,5 @@ Strengthen it to observe the real behavior, have the human approve the check cha
 ## Limits
 
 Probe needs a git repo and uncommitted changes. After committing, probe against the parent by checking out `HEAD~1 -- <source files>` in a worktree. Say so if you did.
+
+Probe passes constant reassertions, source-order greps and mocked failure paths on revert; the reviewer's Hollow tests list catches them.

@@ -34,6 +34,10 @@ If the brief names a lens (correctness, blast radius, tests, security), go deep 
    - `?? []` or `?.` on the subject's output inside a test: the assertions after it can be skipped;
    - `include` / `notInclude` / `toContain` on text users read or copy, where `equal` on the whole text belongs;
    - a test helper with real logic (branches, `??`, nested `map`) that no test covers.
+   - `constant-reassert`: the test asserts a literal it just set, or compares a value to itself or to a copy of the code's own constant, so no change to the code can fail it;
+   - `source-order-assert`: the test greps or reads the source file for a string or line order instead of running the code;
+   - `mocked-failure-path`: the failure path under test is mocked or stubbed to fail, so the assertion proves the mock, not the code's handling.
+   Each is a `should`: probe passes them on revert, so only review catches them.
 3. **Correctness.** Edge cases the checks miss (empty, max, concurrent, unicode, time zones, retries), error paths, security at boundaries. A state-changing step: what happens if it runs twice, or crashed halfway last time?
 4. **Blast radius.** Callers of changed signatures, config and migrations, behavior other code relies on, and readers grep misses (JSON keys, file formats, other languages). Name the one fact the change is safe because of, and say whether a command proved it or it is only read from code.
 5. **Size.** Could this be done with fewer added lines, by deleting, reusing an existing helper (`rg` for it), configuring, or reshaping instead of bolting on? Is any new file, layer, flag, or abstraction used by only one caller? Does it push a file past ~1000 lines, add an ad-hoc branch to an unrelated flow, or put feature logic in a shared layer? A net-positive diff must earn it. Cite the smaller path concretely.

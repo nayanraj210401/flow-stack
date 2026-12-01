@@ -9,3 +9,5 @@
 **Good.** Send 101 requests, assert the 101st gets a 429 and the first 100 don't. `probe` confirms it fails with the change reverted.
 
 **Check yourself.** Run `probe`, and for new code `probe --hollow` with the output emptied. TOOTHLESS means rewrite the check, not celebrate.
+
+Probe cannot see `constant-reassert`, `source-order-assert` or `mocked-failure-path`; the reviewer flags them (agents/reviewer.md, Hollow tests).
