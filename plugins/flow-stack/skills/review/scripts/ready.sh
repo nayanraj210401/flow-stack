@@ -3,7 +3,7 @@
 # so a PR reaches a human only after this passes for its exact HEAD.
 #   ready.sh [--base <ref>]                  run the bar; on pass, stamp HEAD in .flow/ready.tsv
 #   ready.sh record <kind> <result> [note]   record a model-judged step for HEAD:
-#                                            review ship|fix-first|rethink · deslop done · tour done
+#                                            review ship|fix-first|rethink · deslop done · tour done <comment-url|id>
 #                                            · <id> done for a repo `do` step (below)
 #   ready.sh stamped [<sha>]                 exit 0 if <sha> (default HEAD) has a pass stamp
 #   ready.sh mode                            on | yolo  (repo .flow/config.json > profile > on)
@@ -56,8 +56,9 @@ case "${1:-}" in
     case "$kind:$res" in
       review:ship|review:fix-first|review:rethink|deslop:done|tour:done) ;;
       *:done) custom "$kind" || { echo "ready.sh: '$kind' is not a do entry in .flow/config.json ready[]" >&2; exit 2; } ;;
-      *) echo "usage: ready.sh record review ship|fix-first|rethink | deslop done | tour done | <do-id> done [note]" >&2; exit 2 ;;
+      *) echo "usage: ready.sh record review ship|fix-first|rethink | deslop done | tour done <comment-url|id> | <do-id> done [note]" >&2; exit 2 ;;
     esac
+    [ "$kind" != tour ] || grep -Eq 'https?://|[0-9]{6,}' <<<"${4:-}" || { echo "ready.sh: tour done needs the CI review comment: ready.sh record tour done <comment-url|id>" >&2; exit 2; }
     mkdir -p "$FLOW_DIR"
     printf '%s\t%s\t%s\t%s\t%s\n' "$(date -u +%FT%TZ)" "$(sha)" "$kind" "$res" "$(printf '%s' "${4:-}" | tr '\t\n' '  ')" >>"$ledger"
     echo "recorded $kind=$res for $(sha | cut -c1-7)"

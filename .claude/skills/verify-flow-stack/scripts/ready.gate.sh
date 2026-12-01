@@ -46,7 +46,7 @@ fails "ready.sh fails with nothing recorded" "$R"
 sees "names what's missing" "✗ review: none for this HEAD" "$R"
 
 echo "-- recorded review/deslop/tour + live checks → stamp"
-"$R" record review ship "0 blockers" >/dev/null; "$R" record deslop done "-0 lines" >/dev/null; "$R" record tour done >/dev/null
+"$R" record review ship "0 blockers" >/dev/null; "$R" record deslop done "-0 lines" >/dev/null; "$R" record tour done https://github.com/o/r/pull/1#issuecomment-1234567 >/dev/null
 check "ready.sh passes" "$R"
 expect guard.sh "$(bashcmd "$PR")" allow "non-draft PR with stamp"
 expect guard.sh "$(bashcmd "gh pr ready 7")" allow "gh pr ready with stamp"
@@ -56,7 +56,7 @@ printf '# calc\n' >>README.md && git commit -qam "docs"
 expect guard.sh "$(bashcmd "$PR")" deny "stale stamp after new commit"
 
 echo "-- each requirement bites"
-"$R" record review fix-first "1 blocker" >/dev/null; "$R" record deslop done >/dev/null; "$R" record tour done >/dev/null
+"$R" record review fix-first "1 blocker" >/dev/null; "$R" record deslop done >/dev/null; "$R" record tour done https://github.com/o/r/pull/1#issuecomment-1234567 >/dev/null
 sees "review fix-first blocks" "✗ review: fix-first" "$R"
 "$R" record review ship >/dev/null
 printf '{"commands":{"lint":"false"}}\n' >.flow/config.json
@@ -66,10 +66,10 @@ echo x >>src/calc.sh
 sees "dirty tree blocks" "✗ clean tree" "$R"
 git checkout -q src/calc.sh
 printf 'add() { echo 0; }\n' >src/calc.sh && git commit -qam "break add"
-"$R" record review ship >/dev/null; "$R" record deslop done >/dev/null; "$R" record tour done >/dev/null
+"$R" record review ship >/dev/null; "$R" record deslop done >/dev/null; "$R" record tour done https://github.com/o/r/pull/1#issuecomment-1234567 >/dev/null
 sees "failing impacted scenario blocks" "✗ impacted feature scenarios fail: calc.add" "$R"
 git checkout -q .flow && git revert --no-edit HEAD >/dev/null
-"$R" record review ship >/dev/null; "$R" record deslop done >/dev/null; "$R" record tour done >/dev/null
+"$R" record review ship >/dev/null; "$R" record deslop done >/dev/null; "$R" record tour done https://github.com/o/r/pull/1#issuecomment-1234567 >/dev/null
 check "all green again passes" "$R"
 
 echo "-- repo quality gates: ready[] run commands and do steps"
@@ -88,10 +88,10 @@ echo "-- flow task: acceptance checks are part of the bar"
 toy_task mul "Users can multiply" "no division"
 toy_mul_check
 git add -A && git commit -qm "task check"
-"$R" record review ship >/dev/null; "$R" record deslop done >/dev/null; "$R" record tour done >/dev/null
+"$R" record review ship >/dev/null; "$R" record deslop done >/dev/null; "$R" record tour done https://github.com/o/r/pull/1#issuecomment-1234567 >/dev/null
 sees "failing acceptance check blocks" "✗ C1 acceptance check fails" "$R"
 git checkout -q .flow; printf 'mul() { echo $(( $1 * $2 )); }\n' >>src/calc.sh && git commit -qam "mul"
-"$R" record review ship >/dev/null; "$R" record deslop done >/dev/null; "$R" record tour done >/dev/null
+"$R" record review ship >/dev/null; "$R" record deslop done >/dev/null; "$R" record tour done https://github.com/o/r/pull/1#issuecomment-1234567 >/dev/null
 check "acceptance green passes" "$R"
 "$S/flow/scripts/task.sh" close >/dev/null
 
