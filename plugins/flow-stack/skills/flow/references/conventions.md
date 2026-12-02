@@ -8,7 +8,8 @@ The single source of truth for file locations and formats. Skills and hooks both
 |---|---|---|
 | `~/.flow-stack/profile.md` | you, all repos; its `# Board` section styles the board for every lead | no (personal) |
 | `~/.flow-stack/hooks.log` | hook warnings | no |
-| `<repo>/.flow/config.json` | repo settings, hook toggles | yes |
+| `~/.flow-stack/settings.json` | your settings, every repo: `hooks` toggles (`{"claims": false}`) `tests` (`scope`, `unmatched`), and `chapters.format` (`scroll`, `slides`, `rounds`). The repo's `.flow/config.json` wins; the older `~/.flow-stack/config.json` toggles are read after it. Edit with `settings/scripts/settings.sh` | no (personal) |
+| `<repo>/.flow/config.json` | repo settings, hook toggles, test sub-suites (`"tests": {"suites": [{"id", "paths": [globs], "run"}], "ignore": [globs]}`, run by `verify/scripts/suites.sh`) | yes |
 | `<repo>/.flow/taste.md` | repo/team taste, overrides personal taste | yes |
 | `<repo>/.flow/gates.md` | repo irreversible actions (from `make-gates`) | yes |
 | `<repo>/.flow/lessons.md` | mistakes worth not repeating | yes |
@@ -20,8 +21,11 @@ The single source of truth for file locations and formats. Skills and hooks both
 | `<repo>/.flow/features/.ignore` | globs that are not features (for `coverage`) | yes |
 | `<repo>/.flow/board/` | board staging: `board.json`, `board.html` (from `board`; the artifact is the product) | no |
 | `~/.flow-stack/board/url` | the board artifact's link, reused on every publish | no (personal) |
+| `<repo>/.flow/chapters/` | chapters staging: `story.json`, `story.html` (the artifact is the product) | no |
+| `~/.flow-stack/chapters/urls.tsv` | chapters: `<sorted refs><TAB><artifact url>`, one story's link reused on every publish | no (personal) |
 | `~/.flow-stack/waits.jsonl` | notify.sh: one `{ts,sid,kind}` line per permission prompt or MCP elicitation shown; board/attention.sh reads it | no (personal) |
 | `~/.flow-stack/auto/<session_id>` | auto mode is on for that session: `--auto` in a prompt creates it, `--auto ship` or `--gha` (honoured only on a GitHub-hosted runner) writes ship or gha into it, `--no-auto` removes it (anchor hook); hooks turn every ask into deny-and-queue | no |
+| `~/.flow-stack/anchor/<session_id>.{auto,hash,count}` | anchor hook's per-session state: the auto banner mode already shown, the hash of the last injected anchor, prompts since; removed on compaction and by `--no-auto` (`.auto`), pruned after 7 days | no |
 | `~/.flow-stack/hosts/<session_id>` | the host hook's last sidebar push: text, gate count, herdr seq, then the files whose change moves the phase; removed at session end, and by any session start once older than 3 days (a crashed session's) | no |
 | `~/.claude/sessions/<pid>.json` | Claude Code's own row per live session (`pid sessionId cwd name status`); flow reads it for task owners and never writes it | no (Claude Code's) |
 | `<repo>/.flow/ready.tsv` | ready-for-review ledger: `ts\tsha\tkind\tresult\tnote`, kinds review, deslop, tour, ready, and each `do` id (from `review/scripts/ready.sh`). The repo's own pre-PR gates are `.flow/config.json` `"ready": [{"id": "e2e", "run": "<cmd>"}, {"id": "sec-scan", "do": "<step, e.g. an MCP scan>"}]`: a `run` is checked live, and a `do` needs `ready.sh record <id> done` for HEAD | no |

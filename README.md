@@ -120,6 +120,7 @@ Type a skill yourself when you want a specific thing: `/flow-stack:challenge`, `
 | "What changed?" / catching up | `/flow-stack:what` | the shape of a diff, PR, or the agent's session in about 8 lines |
 | Prove it works | `/flow-stack:verify` | evidence recorded from the real app, not "it compiles" |
 | Before you review a diff | `/flow-stack:tour` | what to read, skim, or skip, and why |
+| Onboard a reviewer to a PR or issue | `/flow-stack:chapters <pr> \| <issue> \| <pr> <pr>…` | one private artifact page telling the change core-first, in chapters with their hunks; every why links to the PR, commit, review, issue, or flow task that says it, and anything unexplained becomes a question for the author. Scroll to read alone, slides to walk a team through it, or rounds to re-review: each review's findings, which are fixed by whose word, and what's still open (`settings.sh chapters format`) |
 | Reply too long | `/flow-stack:brief` | the last reply in 3 plain lines |
 | Clean up a diff / prose | `/flow-stack:deslop` / `/flow-stack:unslop` | slop removed, graded against your taste |
 | Context filling up / stopping for the day | `/flow-stack:handoff` | HANDOFF.md; the next session starts with `/flow resume` |
@@ -131,13 +132,15 @@ Type a skill yourself when you want a specific thing: `/flow-stack:challenge`, `
 | After a frustrating session | `/flow-stack:reflect` | proposed taste and lesson updates you approve |
 | New repo | `/flow-stack:setup` → `/flow-stack:feature-map` → `/flow-stack:make-verifier` | a driver that proves this app works the way a user uses it |
 | Installed a new plugin or hook | `/flow-stack:setup adapt` | flow-stack re-fits itself around your toolchain |
-| Run flow-stack with nobody at the keyboard | `/flow-stack:make-routines` | GitHub Actions routines: see [Software factory mode](#software-factory-mode) |
+| Run flow-stack with nobody at the keyboard | `/flow-stack:setup-factory` (or `/flow-stack:make-routines` for routines alone) | GitHub Actions routines: see [Software factory mode](#software-factory-mode) |
 
 ## Software factory mode
 
 The same flow can run without you: requests come in, flow turns each one into a verified PR, and you review the spec, the code, and the product. The hooks still hold. An unattended run gets the guard, the fences, and the ready gate, because each GitHub Actions job installs the plugin.
 
 Use it when the repo can prove its own changes. **Factory-ready** means a *committed* verify driver (`.claude/skills/verify-*/` or `verify/`) and a *committed* feature map with at least one scenario. A runner sees only the clone, so files on your disk don't count. `/flow-stack:setup` reports it as the `factory` row. Without it, `make-routines` refuses `self-heal` (and `auto-merge`, once copied in).
+
+**Start here:** `/flow-stack:setup-factory`. It explains the factory, reads the repo and your machine, and asks where it should run (this laptop, a server or VPS, GitHub Actions, cloud sessions), what it should do, up to what risk it builds alone (`risk:high` never gets code), and how far it goes. It tunes your profile, makes the repo factory-ready, and sets up the routines or the shift. Repo changes end in one draft PR; a machine-only setup stays local, with no PR.
 
 ```mermaid
 flowchart LR
@@ -150,7 +153,7 @@ flowchart LR
   F --> G{{"ready.sh stamp<br/>(review, deslop, tour, impacted scenarios)"}}
   G --> PR[draft PR]
   PR --> H1([you review the code])
-  H1 --> M["merge (you, or auto-merge<br/>on a PR you labelled)"]
+  H1 --> M["merge (you, or auto-merge<br/>on a PR you labelled, or opt-in low risk)"]
   M --> H2([you review the product])
 ```
 
@@ -162,7 +165,7 @@ flowchart LR
 | `mention` | `@claude` comment from someone with write access | runs the request through flow; draft PRs or a comment saying why it stopped |
 | `triage` | every 4 hours | labels new issues by type, readiness, size and risk; a change to the safety machinery is risk:high and is never built unattended |
 | `ideate` | weekly | files at most one `proposal`, with 2 independent cited sources; self-heal builds it only after you label it both `accept` and `heal-ok` |
-| `auto-merge` | schedule | merges PRs a maintainer labelled, after tests and a security review; never touches the safety machinery (repo-local today, see [factory.md](plugins/flow-stack/skills/flow/references/factory.md)) |
+| `auto-merge` | schedule | merges PRs a maintainer labelled, and with `auto_merge: low-risk` self-heal PRs of a human-approved `risk:low` `size:S` issue, after tests and a security review; never touches the safety machinery (repo-local today, see [factory.md](plugins/flow-stack/skills/flow/references/factory.md)) |
 
 **How much runs without you** is set per routine, not guessed. A routine without `contents` in `grants` runs as `--auto` and the hooks deny every push and PR. With `contents` it runs as `--auto ship`, which can push its own branch and open a PR only after `ready.sh` stamps HEAD. In a session, pair mode is unchanged.
 
@@ -192,7 +195,7 @@ Cloud sessions don't install plugins on their own, even ones your repo's `.claud
 
 What's been tested (#194): the install command works in a cloud shell, and `env` from `.claude/settings.json` reaches the hooks. Still unconfirmed: whether a plugin installed by the setup script loads at launch. If step 5 fails, comment on #194. One known limit: cloud sessions have no GitHub GraphQL, so `gh pr create` and `gh pr ready` fail there (`HTTP 403`). A cloud session can build and stamp a branch, but use a routine or your laptop to open the PR.
 
-Setup steps (secret, GitHub App, branch protection) are in [make-routines](plugins/flow-stack/skills/make-routines/SKILL.md). The stage-by-stage map, with what is planned and its issue, is [factory.md](plugins/flow-stack/skills/flow/references/factory.md).
+`/flow-stack:setup-factory` walks all of this in order. Setup steps (secret, GitHub App, branch protection) are in [make-routines](plugins/flow-stack/skills/make-routines/SKILL.md). The stage-by-stage map, with what is planned and its issue, is [factory.md](plugins/flow-stack/skills/flow/references/factory.md).
 
 ## Skill catalog
 
@@ -247,6 +250,7 @@ Setup steps (secret, GitHub App, branch protection) are in [make-routines](plugi
 |---|---|---|
 | `brief` | always on · you | The reply contract: answer first, ≤ 5 lines. `/brief` restates the last reply plainly. |
 | `tour` | flow · you | A risk-ranked diff: READ / SKIM / SKIP with reasons, net lines, and estimated review minutes. |
+| `chapters` | you | A PR, issue, or PR list as a story artifact for the reviewer: core-first chapters with tour's tiers, cited whys, and questions for the author. render.sh refuses an uncited why or an uncovered file. |
 | `gate` | auto | Classifies decisions: reversible ones proceed and are logged; irreversible or taste ones are asked, batched into one message, and you're notified. |
 | `claims` | auto | Tags every statement `✓ verified (evidence)` or `~ assumed`. The Stop hook enforces it for "done". |
 
@@ -276,11 +280,13 @@ Setup steps (secret, GitHub App, branch protection) are in [make-routines](plugi
 |---|---|
 | `setup` | Learns your toolchain and usage, adapts to it, creates your profile, offers tools, and runs a forge census. `/flow-stack:setup adapt` re-fits after changes. |
 | `profile` | Shows, edits, or lints `~/.flow-stack/profile.md`. |
+| `settings` | Shows and changes `~/.flow-stack/settings.json`: turns default hooks on or off, sets how much of the test suite verification runs, and sets the chapters page format. |
 | `wrap` | End-of-day digest across your repos. |
 | `make-verifier` | Generates `.claude/skills/verify-<repo>/`, a driver that runs this app like a user (CLI, HTTP, browser) and proves itself on a real feature. |
 | `make-runner` | Generates `.claude/skills/run-<repo>/` with verified install, start, seed, reset, and stop commands. |
 | `make-playbook` | Generates `.flow/playbooks/<name>.md` from past traces, for workflows this repo repeats. |
 | `make-gates` | Generates `.flow/gates.md`: this repo's irreversible commands as deny/ask rules the guard hook enforces. |
+| `setup-factory` | Sets up a software factory on any host: this laptop, a server or VPS, GitHub Actions, or cloud sessions. It explains the factory, reads the repo's and machine's state (loop stages, host, profile, shift, plus secret, branch rules, labels and kill switch on GitHub), and interviews you: where it runs, what it does, up to what risk it builds alone, how far it goes, risky paths, solo or team. It tunes your profile, fixes verify first, hands the picks to `make-routines` and the shift, and ends in a draft PR for repo changes or local changes only for a machine setup. |
 | `make-routines` | Generates GitHub Actions routines picked from a catalog: `review` (the reviewer agent on every PR), `self-create` (files reproducible bugs), `self-heal` (proven draft PRs), `mention` (`@claude` comments run through flow, ending in a draft PR), `triage` (type, readiness, size and risk labels on new issues), `ideate` (one evidence-cited `proposal` issue a week, built only after a human `accept`), or your own. Cloud routines can't load plugins; Actions installs flow-stack on every run, pinnable with `flow_ref`. Asks before opening a PR with the workflows. `add shift --local` renders the shift: overnight on your laptop it prepares pending reviews, fixes for feedback on your PRs, and commits for issues assigned to you, plus a morning digest; you release each one. |
 | `make-skill` | Generates any other repo or personal skill, with a self-test. |
 | `tend` | Re-runs every generated skill's self-test and flags drift against the code. |
@@ -305,7 +311,7 @@ flow-stack writes files and makes decisions, and that costs something. These are
 |---|---|---|
 | Skill list the model sees | ≈ 1.75k | every session (cached after the first turn) |
 | SessionStart context (profile, rules, taste, active task) | ≈ 0.3–0.5k | every session |
-| Intent anchor | ≈ 40 | every prompt, only while a task is active |
+| Intent anchor | ≈ 40 | when the anchor changes, then every 10th prompt, only while a task is active |
 | `flow` + a playbook + conventions | ≈ 3.6k | only when a non-trivial task starts |
 
 On small eval tasks, where fixed overhead dominates, a session with the plugin costs **1.43×** a plain session on average. That was **1.78×** before the optimizations below.
@@ -328,7 +334,7 @@ A rework loop or a wrong approach usually costs more than the overhead. Judge it
 ### How cost is kept down
 
 1. **Bookkeeping is bash, not the model.** Evidence, seals, probes, blind-check runs, the audit trail, the auto handoff, diffstat, and the slice-done proofs are shell scripts and hooks. They cost zero model tokens, which is why no rigor level turns them off.
-2. **Small always-on footprint.** The 18 principles are one skill with on-demand files. The nine skills you invoke yourself (setup, forge, wrap…) are hidden from the model's list. Descriptions are kept to their trigger phrases. Together these cut the always-on listing from about 4.8k to about 1.6k tokens.
+2. **Small always-on footprint.** The 18 principles are one skill with on-demand files. The twelve skills you invoke yourself (setup, forge, wrap…) are hidden from the model's list. Descriptions are kept to their trigger phrases. Together these cut the always-on listing from about 4.8k to about 1.6k tokens.
 3. **Ceremony scales with the task.** Questions and one-line edits skip the task folder entirely. For real tasks, `rigor` in your profile decides what runs:
 
    | Step | lean | standard (default) | strict |
@@ -351,7 +357,7 @@ Check your own spend with `/flow-stack:budget` (uses ccusage) and the estimate-v
 
 | Hook | Blocks or does |
 |---|---|
-| **guard** (Bash) | Denies `rm -rf /`, force-push to main, reading `.env`, and packages that don't exist on npm or PyPI (hallucinated dependencies). Asks you before `reset --hard`, destructive SQL, `curl \| sh`, and anything in your repo's `.flow/gates.md`. |
+| **guard** (Bash) | Denies `rm -rf /`, force-pushing or deleting main, reading `.env`, and packages that don't exist on npm or PyPI (hallucinated dependencies). Asks you before `reset --hard`, destructive SQL, `curl \| sh`, and anything in your repo's `.flow/gates.md`. |
 | **seal** (Edit, Write, Bash) | Editing a sealed check, INTENT.md, or SEALS needs your confirmation. |
 | **fence** (Edit, Write) | Edits outside the current slice's file fence are denied until the fence is widened on purpose and logged. |
 | **holds** (Edit, Write) | Two Claude sessions on different tasks, in any worktrees of one repo, editing the same file: the first to edit it holds it. The second is warned once (`soft`, the default) or denied (`{"holds": "hard"}`), told who holds it, and pointed at `SendMessage` to sort it out. Its band shows `⚡ <file> · <holder>`. A hold lapses when the holder's slice is done, its session ends, or after 30 minutes without an edit (`holds_ttl`, seconds). |
@@ -359,11 +365,38 @@ Check your own spend with `/flow-stack:budget` (uses ccusage) and the estimate-v
 | **slice gate** | `status: done` can only be set by `task.sh slice <id> done`, which requires red first, green after the last edit, probe TEETH, and the line budget. |
 | **circuit** (PostToolUse) | The same failing check 3 times → stop, attack the premise, `challenge`, and ask you. |
 | **trail** (PostToolUse) | Every tool call goes to `trail.jsonl` with secrets redacted. |
-| **claims** (Stop) | "Done", "works", or "fixed" with no passing evidence since the last edit → sent back once to verify or say `~ assumed`. |
-| **anchor** (UserPromptSubmit) | A 3-line goal and slice reminder on every prompt while a task is active. |
+| **handoff** (UserPromptSubmit) | Context past `budget:handoff_at_tokens` (default 150K) → one nudge to finish the slice and run `handoff`; re-arms when context drops back. |
+| **claims** (Stop) | "Done", "works", or "fixed" with no passing evidence since the last edit this turn → sent back once per edit to verify or say `~ assumed`. |
+| **anchor** (UserPromptSubmit) | A 3-line goal and slice reminder while a task is active: once per session, again when it changes, and every 10th prompt. |
+| **delegate nudge** (PostToolUse Read, Grep, Glob) | A long session (turn >= `budget: delegate_after_turns`, default 7, or context >= `delegate_after_tokens`, default 120000) that starts a run of 4 reads gets one line: hand the bulk reading to a subagent. Quiet for subagents and short sessions; `hooks.delegate: false` turns it off. |
 | **session-start / pre-compact / notify** | Profile and toolchain context; a handoff snapshot before compaction; a notification when the agent is blocked on you. |
 
-Hooks fail open: if `jq` is missing or a script errors, the action is allowed and a warning goes to `~/.flow-stack/hooks.log`. Turn any hook off in `.flow/config.json` (repo) or `~/.flow-stack/config.json` (global): `{"hooks": {"fence": false}}`.
+Hooks fail open: if `jq` is missing or a script errors, the action is allowed and a warning goes to `~/.flow-stack/hooks.log`. Turn any hook off in `~/.flow-stack/settings.json` (yours, every repo) or `.flow/config.json` (the repo's, which wins): `{"hooks": {"claims": false}}`. `/flow-stack:settings` shows every hook, whether it's on, and which file says so; `settings.sh hook <name> off` writes it. The older `~/.flow-stack/config.json` toggles still work.
+
+### Settings
+
+`~/.flow-stack/settings.json` holds your settings for every repo:
+
+```json
+{
+  "hooks": { "claims": false, "delegate": false },
+  "tests": { "scope": "impacted", "unmatched": "full" }
+}
+```
+
+`tests` decides how much of the suite verification runs. The sub-suites themselves belong to the repo, in `.flow/config.json`:
+
+```json
+"tests": {
+  "suites": [
+    { "id": "auth", "paths": ["src/auth/**", "test/auth/**"], "run": "npm test -- test/auth" },
+    { "id": "billing", "paths": ["src/billing/**"], "run": "npm test -- test/billing" }
+  ],
+  "ignore": ["docs/**"]
+}
+```
+
+`skills/verify/scripts/suites.sh run` runs only the suites whose `paths` the change touches, each through `evidence.sh`. A changed file no suite claims runs the full suite (`commands.test`), unless `unmatched` is `skip`. `ignore` lists unclaimed files that need no test (`*.md`, `LICENSE` and `.flow/` are built in); a suite's `paths` win over it. `scope: full` always runs the full suite. `ready.sh` runs the impacted suites whenever a repo declares any.
 
 ## Mods (UI inside Claude Code)
 
@@ -597,8 +630,8 @@ Every generated skill has a `## Self-test` and a `source-commit`. `tend` re-runs
 ## Files
 
 ```
-~/.flow-stack/profile.md, config.json, toolchain.fp      you
-<repo>/.flow/config.json                                  commands + hook toggles   (commit)
+~/.flow-stack/profile.md, settings.json, toolchain.fp    you
+<repo>/.flow/config.json                                  commands, hook toggles, test suites   (commit)
 <repo>/.flow/{taste,gates,lessons,map,debt}.md, playbooks/                          (commit)
 <repo>/.flow/features/<id>.md, README.md, .ignore         feature map               (commit)
 <repo>/.flow/tasks/<slug>/   INTENT · SLICES · SEALS · blind/ · EVIDENCE · DECISIONS.tsv
