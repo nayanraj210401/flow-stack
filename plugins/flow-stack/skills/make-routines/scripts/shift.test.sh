@@ -59,7 +59,7 @@ v=ship; grep -q "rm -rf" pr.diff && v=fix-first
 jq -n --arg v "$v" '{result: ("findings: 1 (1 blockers, 0 should, 0 nits, 0 pre-existing)\nverdict: " + $v + "\nblockers:\n- F1 · x:1 · destructive · deletes root · evidence: x:1 · not reproduced"), total_cost_usd: 0.25}'
 EOF
 } >"$SB/bin/claude"
-printf '#!/usr/bin/env bash\nfor k in "review ship" "deslop done" "tour done"; do %q/plugin/skills/review/scripts/ready.sh record $k >/dev/null; done\n' "$SB" >"$SB/bin/rec"   # what a reviewed agent run records
+printf '#!/usr/bin/env bash\nfor k in "review ship" "deslop done" "tour done"; do %q/plugin/skills/review/scripts/ready.sh record $k https://github.com/o/r/pull/1#issuecomment-1234567 >/dev/null; done\n' "$SB" >"$SB/bin/rec"   # what a reviewed agent run records
 chmod +x "$SB/bin/gh" "$SB/bin/claude" "$SB/bin/rec"
 S="$H/shift.sh" R="$H/routines.sh"
 

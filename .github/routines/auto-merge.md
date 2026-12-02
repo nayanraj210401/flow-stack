@@ -72,7 +72,7 @@ Only with a ship verdict and no security finding:
    ```
    review/scripts/ready.sh record review ship "<one line>"
    review/scripts/ready.sh record deslop done "merge routine: reviewed, not rewritten"
-   review/scripts/ready.sh record tour done "merge routine: security review above"
+   review/scripts/ready.sh record tour done "<URL of the flow review comment on this PR>"
    review/scripts/ready.sh
    ```
    If it fails, comment the failing lines, label `auto-merge-blocked`, move on.
