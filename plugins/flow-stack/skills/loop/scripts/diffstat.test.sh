@@ -32,8 +32,11 @@ git add src/top.sh && git -c user.name=t -c user.email=t@t commit -q -m top
 git mv src/top.sh src/moved.sh && printf "z\n" >>src/moved.sh
 out="$(bash "$D/diffstat.sh" "src/*.sh")"
 grep -q "moved.sh" <<<"$out" && ok "renamed file matches the fence" || bad "rename fence: $out"
-grep -q " deleted_files=1" <<<"$out" && ok "rename counts the old path as deleted" || bad "rename deleted_files: $out"
-grep -q "top.sh" <<<"$out" && ok "rename lists the removed old path" || bad "rename old path: $out"
+grep -q "^added=4 removed=0 .* deleted_files=0" <<<"$out" && ok "a move counts only its edits" || bad "rename counts: $out"
+git mv src/moved.sh moved.txt
+out="$(bash "$D/diffstat.sh" "src/*.sh")"
+grep -q "moved.txt" <<<"$out" && ok "a move out of the fence is still listed" || bad "move out of fence: $out"
+git mv moved.txt src/moved.sh
 X="$(mktemp -d "${TMPDIR:-/tmp}/diffstat-tools.XXXXXX")"; trap 'rm -rf "$SB" "$X"' EXIT
 mkdir -p "$X/skills/loop/scripts" && cp "$D/diffstat.sh" "$X/skills/loop/scripts/" && cp -R "$D/../../../hooks" "$X/hooks"
 out="$(cd "$SB/src" && bash "../../$(basename "$X")/skills/loop/scripts/diffstat.sh" "src/*.sh" 2>&1)"
