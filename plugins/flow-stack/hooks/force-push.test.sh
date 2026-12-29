@@ -49,6 +49,15 @@ expect deny 'git push --delete origin main'
 expect deny 'git push -d origin master'
 expect deny 'git -C . push origin --delete main'
 expect deny $'git push origin \\\n  --delete main'
+# the shell removes backslash-newline, so a word split across lines is one word
+expect deny $'git push origin :ma\\\nin'
+expect deny $'git pu\\\nsh origin :main'
+expect deny $'git push -\\\nf origin main'
+# joined before the heredoc pass: the continued line is command, not body
+expect deny $'cat <<EOF; git push origin \\\n:main\nEOF'
+# where the shell does not join (a comment, a quoted heredoc body), the next line still runs
+expect deny $'echo hi # \\\ngit push origin :main'
+expect deny $'cat <<\'EOF\'\nx\\\nEOF\ngit push origin :main\nEOF'
 expect deny "git push origin :'main'"
 expect deny "git push origin '':main"
 expect deny 'git push origin "":main'
