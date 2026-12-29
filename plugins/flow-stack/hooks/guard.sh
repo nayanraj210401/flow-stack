@@ -570,12 +570,17 @@ if has '(drop[[:space:]]+(table|database|schema)|truncate[[:space:]]+table)'; th
 fi
 # The shell after the pipe may sit behind sudo/doas/env (with flags or VAR=val) or a path.
 # dl: a download opening $(..), <(..) or backticks, maybe behind a wrapper and its arguments, VAR=val or a path.
-dl='(\$\(|<\(|`)[[:space:]]*((([^[:space:]]*/)?(command|env|sudo|doas|time)([[:space:]]+[^[:space:]|&;()<>`]+)*|[A-Za-z_][A-Za-z0-9_]*=[^[:space:]]*)[[:space:]]+|\\)*([^[:space:]]*/)?(curl|wget)([[:space:])`]|$)'
+dlb='[[:space:](]*((([^[:space:]]*/)?(command|env|sudo|doas|time|nice|nohup|timeout|stdbuf)([[:space:]]+[^[:space:]|&;()<>`]+)*|[A-Za-z_][A-Za-z0-9_]*=[^[:space:]]*)[[:space:]]+|\\)*([^[:space:]]*/)?(curl|wget)([[:space:])`]|$)'
+dl='(\$\(|<\(|`)'"$dlb"
+# Read as written, and with backslash-newline removed as the shell does.
+dltext="$cmd"
+if [[ "$cmd" == *$'\\\n'* ]]; then joined=${cmd//$'\\\n'/}; dltext+=$'\n'"$joined"; fi
+dlhas() { grep -Eiq -- "$1" <<<"$dltext"; }
 if has '(curl|wget)[^|]*\|[[:space:]]*(([^|;&[:space:]]*/)?(sudo|doas|env)([[:space:]]+[^|;&[:space:]]+)*[[:space:]]+)?([^|;&[:space:]]*/)?(ba|z|da|k|mk|c|tc|fi|ya)?sh([[:space:];&|)]|$)' ||
    # eval/source/a shell taking a download, also with <(..) touching the name.
-   has "(^|[^[:alnum:]_.-])(eval|source|(ba|z|da|k|mk|c|tc|fi|ya)?sh)(([^[:alnum:]_.|&;-][^|&;]*)?$dl)" ||
+   dlhas "(^|[^[:alnum:]_.-])(eval|source|(ba|z|da|k|mk|c|tc|fi|ya)?sh)([^[:alnum:]_.|&;-][^|&;]*$dl|<\($dlb)" ||
    # `.` only at command position, so `find . -name` passes.
-   has "(^|[;&|({\`]|(^|[;&|([:space:]])(if|elif|then|else|while|until|do|!|\{))[[:space:]]*\.[[:space:]][^|&;]*$dl"; then
+   dlhas "(^|[;&|(){\`]|(^|[;&|([:space:]])(if|elif|then|else|while|until|do|!|\{|time|command|builtin|[A-Za-z_][A-Za-z0-9_]*=[^[:space:]]*))[[:space:]]*\.[[:space:]][^|&;]*$dl"; then
   pre_decide ask "flow guard: running a download in a shell."
 fi
 
