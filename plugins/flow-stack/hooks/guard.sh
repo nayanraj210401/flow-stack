@@ -21,7 +21,7 @@ has() { grep -Eiq -- "$1" <<<"$cmd"; }
 # git or gh that have a terminator line (an unquoted one only without $( or backticks), and quoted
 # -m/--message/--title/--body values and the words of an echo/printf command that have neither and
 # aren't piped on. A heredoc fed to anything else (bash, ssh …) is code.
-lit="$(perl -e '
+literal_free() { perl -e '
   my @l = split /\n/, do { local $/; <STDIN> }, -1; my @o;
   for (my $i = 0; $i < @l; $i++) {
     push @o, $l[$i];
@@ -35,7 +35,8 @@ lit="$(perl -e '
   $_ = join "\n", @o;
   s/((?:^|\s)(?:-m|--message|--title|--body)(?:\s+|=))(\x27[^\x27]*\x27|"[^"`\$\\]*")/$1\x27\x27/g;
   s{((?:^|[;&|(])[ \t]*)(echo|printf)([^;&|\n]*)(\|?)}{ my @m = ($1, $2, $3, $4); $m[3] || $m[2] =~ /\$\(|`/ ? join("", @m) : "$m[0]$m[1]" }ge;
-  print' <<<"$cmd")"
+  print'; }
+lit="$(literal_free <<<"$cmd")"
 
 # Write targets (2b and 2c): the path must follow a write verb (a whole word, or a redirect) in the same
 # segment, so reading these files stays allowed. Interpreter one-liners (python -c, node -e) are a known gap.
@@ -75,6 +76,13 @@ while IFS= read -r seg; do
   fi
 done < <(grep -Eo "(^|[;&|(\`[:space:]]|(-c|eval)[[:space:]]+[\"'])rm[[:space:]][^;&|)\`]*" <<<"$lit" || true)
 gopts='git([[:space:]]+((-[cC]|--(git-dir|work-tree|namespace|super-prefix|exec-path|config-env|attr-source))[[:space:]]+[^[:space:];&|]+|-[^[:space:];&|]+))*'
+# The shell removes backslash-newline, so a command that has one is read a second time with it joined,
+# before the literal pass. The unjoined read stays: a comment or a quoted heredoc body doesn't continue.
+pushes="$lit"
+if [[ "$cmd" == *$'\\\n'* ]]; then
+  joined=${cmd//$'\\\n'/}
+  pushes+=$'\n'"$(literal_free <<<"$joined")"
+fi
 force_push="" force_main=""
 unshell='s/\$(?=["\x27])//g; tr/"\x27\\\\//d; '
 while IFS= read -r seg; do
@@ -100,7 +108,7 @@ while IFS= read -r seg; do
 # A push is judged wherever its text appears, even quoted in a grep: telling a command that only
 # reads from one that runs its arguments is not something a regex gets right. Quoted or escaped
 # spellings of the git and push words ("git", g''it, $'push') are read as written first.
-done < <(perl -pe 's{(\S+)}{ my $o = $1; (my $w = $o) =~ s/\$(?=["\x27])//g; $w =~ tr/"\x27\\//d; $w =~ /^(?:git|push)$/ ? $w : $o }ge' <<<"$lit" | grep -Eo "$gopts[[:space:]]+push([[:space:]][^;&|)\`]*)?" || true)
+done < <(perl -pe 's{(\S+)}{ my $o = $1; (my $w = $o) =~ s/\$(?=["\x27])//g; $w =~ tr/"\x27\\//d; $w =~ /^(?:git|push)$/ ? $w : $o }ge' <<<"$pushes" | grep -Eo "$gopts[[:space:]]+push([[:space:]][^;&|)\`]*)?" || true)
 if [ -n "$force_main" ]; then
   pre_decide deny "flow guard: force-pushing or deleting main/master is blocked. Push a branch and open a PR."
 fi
